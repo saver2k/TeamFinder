@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Вход — TeamFinder{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="form-card">
+    <h2>Войти в TeamFinder</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+          {% for error in field.errors %}
+            <p class="error-text">{{ error }}</p>
+          {% endfor %}
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% if form.non_field_errors %}
+        <p class="error-text">{{ form.non_field_errors }}</p>
+      {% endif %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" style="width:100%;">Войти</button>
+      </div>
+    </form>
+    <p style="margin-top:20px;text-align:center;font-size:.9rem;color:var(--text-muted);">
+      Нет аккаунта? <a href="{% url 'accounts:register' %}" style="color:var(--primary);">Зарегистрироваться</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

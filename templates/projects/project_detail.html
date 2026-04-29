@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.title }} — TeamFinder{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="project-detail">
+    <div class="project-detail-header">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <h1 class="project-title">{{ project.title }}</h1>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge {% if project.status == 'open' %}badge-open{% else %}badge-closed{% endif %}">
+            {% if project.status == 'open' %}Открытый{% else %}Закрытый{% endif %}
+          </span>
+          <button class="btn-icon" onclick="shareProject()" title="Поделиться ссылкой">🔗 Поделиться</button>
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'projects:toggle_favorite' pk=project.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn-fav {% if is_favorited %}active{% endif %}" title="{% if is_favorited %}Убрать из избранного{% else %}Добавить в избранное{% endif %}">
+                {% if is_favorited %}⭐{% else %}☆{% endif %}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="project-meta-row" style="margin-top:12px;">
+        <span>Автор:
+          <a href="{% url 'accounts:profile' pk=project.author.pk %}" style="color:var(--primary);font-weight:600;">
+            {{ project.author.get_full_name }}
+          </a>
+        </span>
+        <span>📅 {{ project.created_at|date:"d.m.Y" }}</span>
+        <span>👥 {{ members.count }} участников</span>
+      </div>
+    </div>
+
+    {% if project.description %}
+    <div class="project-desc">
+      {{ project.description|linebreaks }}
+    </div>
+    {% endif %}
+
+    <div class="project-actions">
+      {% if user.is_authenticated and user != project.author and project.status == 'open' %}
+        <form method="post" action="{% url 'projects:join' pk=project.pk %}">
+          {% csrf_token %}
+          {% if is_member %}
+            <button type="submit" class="btn btn-secondary">👋 Покинуть проект</button>
+          {% else %}
+            <button type="submit" class="btn btn-primary">🤝 Присоединиться к проекту</button>
+          {% endif %}
+        </form>
+      {% endif %}
+
+      {% if user == project.author or user.is_staff %}
+        <a href="{% url 'projects:edit' pk=project.pk %}" class="btn btn-outline">✏️ Редактировать</a>
+        {% if project.status == 'open' %}
+          <form method="post" action="{% url 'projects:close' pk=project.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Завершить проект?')">🏁 Завершить проект</button>
+          </form>
+        {% endif %}
+      {% endif %}
+
+      {% if not user.is_authenticated %}
+        <p style="color:var(--text-muted);font-size:.9rem;">
+          <a href="{% url 'accounts:login' %}" style="color:var(--primary);">Войдите</a>, чтобы присоединиться или добавить в избранное.
+        </p>
+      {% endif %}
+    </div>
+
+    {% if user == project.author or user.is_staff %}
+    <div class="members-section">
+      <h3>Участники проекта ({{ members.count }})</h3>
+      {% if members %}
+      <div class="members-grid">
+        {% for member in members %}
+        <a href="{% url 'accounts:profile' pk=member.pk %}" class="member-card">
+          {% if member.avatar %}
+            <img src="{{ member.avatar.url }}" class="member-avatar" alt="">
+          {% else %}
+            <div class="avatar-sm" style="width:28px;height:28px;font-size:.7rem;">{{ member.first_name|first|upper }}</div>
+          {% endif %}
+          {{ member.get_full_name }}
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p style="color:var(--text-muted);font-size:.9rem;">Пока никто не присоединился.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+function shareProject() {
+  const url = window.location.href;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => alert('Ссылка скопирована!'));
+  } else {
+    prompt('Ссылка на проект:', url);
+  }
+}
+</script>
+{% endblock %}
+{% endblock %}

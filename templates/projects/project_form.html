@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — TeamFinder{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="form-card" style="max-width:640px;">
+    <h2>{{ title }}</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+          {% for error in field.errors %}
+            <p class="error-text">{{ error }}</p>
+          {% endfor %}
+        {% endif %}
+        {% if field.help_text %}
+          <p class="form-help">{{ field.help_text }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {% if project %}💾 Сохранить изменения{% else %}🚀 Опубликовать{% endif %}
+        </button>
+        {% if project %}
+          <a href="{% url 'projects:detail' pk=project.pk %}" class="btn btn-secondary">Отмена</a>
+        {% else %}
+          <a href="/" class="btn btn-secondary">Отмена</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

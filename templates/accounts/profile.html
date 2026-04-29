@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.get_full_name }} — TeamFinder{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="profile-header">
+    <div class="profile-top">
+      <div>
+        {% if profile_user.avatar %}
+          <img src="{{ profile_user.avatar.url }}" class="profile-avatar" alt="">
+        {% else %}
+          <div class="avatar-placeholder">{{ profile_user.first_name|first|upper }}</div>
+        {% endif %}
+      </div>
+      <div style="flex:1;">
+        <h1 class="profile-name">{{ profile_user.get_full_name }}</h1>
+        {% if profile_user.bio %}
+          <p class="profile-bio">{{ profile_user.bio }}</p>
+        {% endif %}
+        <div class="profile-contacts">
+          {% if profile_user.email %}
+            <span class="profile-contact">📧 {{ profile_user.email }}</span>
+          {% endif %}
+          {% if profile_user.phone %}
+            <span class="profile-contact">📱 {{ profile_user.phone }}</span>
+          {% endif %}
+          {% if profile_user.github %}
+            <span class="profile-contact">
+              💻 <a href="https://github.com/{{ profile_user.github }}" target="_blank" style="color:var(--primary);">{{ profile_user.github }}</a>
+            </span>
+          {% endif %}
+        </div>
+        <div class="profile-actions">
+          {% if user == profile_user %}
+            <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline btn-sm">✏️ Редактировать профиль</a>
+            <a href="{% url 'projects:create' %}" class="btn btn-primary btn-sm">+ Добавить проект</a>
+            <button class="btn-icon btn-sm" onclick="shareProfile()">🔗 Поделиться профилем</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">Проекты ({{ projects.count }})</h2>
+    {% if projects %}
+    <div class="cards-grid">
+      {% for project in projects %}
+      <div class="card">
+        <div class="card-title">
+          <a href="{% url 'projects:detail' pk=project.pk %}">{{ project.title }}</a>
+        </div>
+        <p class="card-desc">{{ project.description|default:"Описание не указано" }}</p>
+        <div class="card-footer">
+          <span class="card-date">{{ project.created_at|date:"d.m.Y" }}</span>
+          <span class="badge {% if project.status == 'open' %}badge-open{% else %}badge-closed{% endif %}">
+            {% if project.status == 'open' %}Открытый{% else %}Закрытый{% endif %}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="empty-state" style="padding:40px;">
+        <p style="color:var(--text-muted);">Проектов пока нет.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+function shareProfile() {
+  const url = window.location.href;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => alert('Ссылка скопирована!'));
+  } else {
+    prompt('Ссылка на профиль:', url);
+  }
+}
+</script>
+{% endblock %}
+{% endblock %}

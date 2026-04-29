@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TeamFinder{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="/" class="navbar-brand">Team<span>Finder</span></a>
+    <div class="navbar-nav">
+      <a href="/" class="nav-link">Проекты</a>
+      <a href="{% url 'accounts:users_list' %}" class="nav-link">Участники</a>
+
+      {% if user.is_authenticated %}
+        <a href="{% url 'projects:favorites' %}" class="nav-link">⭐ Избранное</a>
+        <a href="{% url 'projects:create' %}" class="btn btn-primary btn-sm">+ Создать проект</a>
+        <div class="dropdown">
+          <button class="dropdown-toggle">
+            {% if user.avatar %}
+              <img src="{{ user.avatar.url }}" class="avatar-sm" alt="">
+            {% else %}
+              <span class="avatar-sm">{{ user.first_name|first|upper }}</span>
+            {% endif %}
+            {{ user.first_name }}
+          </button>
+          <div class="dropdown-menu">
+            <a href="{% url 'accounts:profile' pk=user.pk %}" class="dropdown-item">👤 Мой профиль</a>
+            <a href="{% url 'accounts:profile_edit' %}" class="dropdown-item">✏️ Редактировать</a>
+            <a href="{% url 'accounts:change_password' %}" class="dropdown-item">🔒 Сменить пароль</a>
+            <div class="dropdown-divider"></div>
+            <a href="{% url 'accounts:logout' %}" class="dropdown-item">🚪 Выйти</a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="nav-link">Войти</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Регистрация</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="alerts">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<script>
+  setTimeout(() => {
+    document.querySelectorAll('.alert').forEach(el => el.style.display = 'none');
+  }, 4000);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

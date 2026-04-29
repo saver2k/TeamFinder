@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация — TeamFinder{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="form-card">
+    <h2>Создать аккаунт</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+          {% for error in field.errors %}
+            <p class="error-text">{{ error }}</p>
+          {% endfor %}
+        {% endif %}
+      </div>
+      {% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" style="width:100%;">Зарегистрироваться</button>
+      </div>
+    </form>
+    <p style="margin-top:20px;text-align:center;font-size:.9rem;color:var(--text-muted);">
+      Уже есть аккаунт? <a href="{% url 'accounts:login' %}" style="color:var(--primary);">Войти</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Избранное — TeamFinder{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">⭐ Избранное</h1>
+  </div>
+
+  {% if page_obj %}
+  <div class="cards-grid">
+    {% for project in page_obj %}
+    <div class="card">
+      <div class="card-meta">
+        {% if project.author.avatar %}
+          <img src="{{ project.author.avatar.url }}" class="card-author-avatar" alt="">
+        {% else %}
+          <div class="avatar-sm" style="width:36px;height:36px;font-size:.9rem;">{{ project.author.first_name|first|upper }}</div>
+        {% endif %}
+        <div class="card-author-name">
+          <a href="{% url 'accounts:profile' pk=project.author.pk %}">{{ project.author.get_full_name }}</a>
+        </div>
+      </div>
+      <div class="card-title">
+        <a href="{% url 'projects:detail' pk=project.pk %}">{{ project.title }}</a>
+      </div>
+      <p class="card-desc">{{ project.description|default:"Описание не указано" }}</p>
+      <div class="card-footer">
+        <span class="card-date">{{ project.created_at|date:"d.m.Y" }}</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge {% if project.status == 'open' %}badge-open{% else %}badge-closed{% endif %}">
+            {% if project.status == 'open' %}Открытый{% else %}Закрытый{% endif %}
+          </span>
+          <form method="post" action="{% url 'projects:toggle_favorite' pk=project.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn-fav active" title="Убрать из избранного">⭐</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}" class="page-btn">‹</a>
+    {% endif %}
+    {% for num in page_obj.paginator.page_range %}
+      {% if page_obj.number == num %}
+        <span class="page-btn active">{{ num }}</span>
+      {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <a href="?page={{ num }}" class="page-btn">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}" class="page-btn">›</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">⭐</div>
+    <h3>Избранных проектов нет</h3>
+    <p>Добавляйте интересные проекты в избранное!</p>
+    <a href="/" class="btn btn-primary" style="margin-top:20px;">Смотреть проекты</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

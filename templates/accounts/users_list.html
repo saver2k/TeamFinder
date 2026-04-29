@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Участники — TeamFinder{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">Участники платформы</h1>
+  </div>
+
+  {% if user.is_authenticated %}
+  <div class="filter-bar">
+    <h3>Фильтр</h3>
+    <div class="filter-links">
+      <a href="{% url 'accounts:users_list' %}" class="filter-link {% if not filter_type %}active{% endif %}">Все участники</a>
+      <a href="{% url 'accounts:users_list' %}?filter=favorite_authors" class="filter-link {% if filter_type == 'favorite_authors' %}active{% endif %}">
+        ⭐ Авторы моих избранных
+      </a>
+      <a href="{% url 'accounts:users_list' %}?filter=project_authors" class="filter-link {% if filter_type == 'project_authors' %}active{% endif %}">
+        📂 Авторы проектов, в которых я участвую
+      </a>
+      <a href="{% url 'accounts:users_list' %}?filter=fans" class="filter-link {% if filter_type == 'fans' %}active{% endif %}">
+        ❤️ Кому нравятся мои проекты
+      </a>
+      <a href="{% url 'accounts:users_list' %}?filter=my_members" class="filter-link {% if filter_type == 'my_members' %}active{% endif %}">
+        👥 Участники моих проектов
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if page_obj %}
+  <div class="cards-grid">
+    {% for u in page_obj %}
+    <div class="user-card">
+      {% if u.avatar %}
+        <img src="{{ u.avatar.url }}" class="user-card-avatar" alt="">
+      {% else %}
+        <div class="user-card-placeholder">{{ u.first_name|first|upper }}</div>
+      {% endif %}
+      <div class="user-card-name">
+        <a href="{% url 'accounts:profile' pk=u.pk %}">{{ u.get_full_name }}</a>
+      </div>
+      {% if u.bio %}
+        <p style="font-size:.85rem;color:var(--text-muted);margin:8px 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">{{ u.bio }}</p>
+      {% endif %}
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <a href="{% url 'accounts:profile' pk=u.pk %}" class="btn btn-outline btn-sm">Посмотреть профиль</a>
+        {% if u.email or u.phone %}
+          <button class="btn btn-secondary btn-sm" onclick="showContacts(this, '{{ u.email }}', '{{ u.phone }}')" style="position:relative;">
+            Контакты
+          </button>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?{% if filter_type %}filter={{ filter_type }}&{% endif %}page={{ page_obj.previous_page_number }}" class="page-btn">‹</a>
+    {% endif %}
+    {% for num in page_obj.paginator.page_range %}
+      {% if page_obj.number == num %}
+        <span class="page-btn active">{{ num }}</span>
+      {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <a href="?{% if filter_type %}filter={{ filter_type }}&{% endif %}page={{ num }}" class="page-btn">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <a href="?{% if filter_type %}filter={{ filter_type }}&{% endif %}page={{ page_obj.next_page_number }}" class="page-btn">›</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">👥</div>
+    <h3>Никого не найдено</h3>
+    <p>Попробуйте изменить фильтр.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% block extra_js %}
+<script>
+function showContacts(btn, email, phone) {
+  let info = [];
+  if (email) info.push('📧 ' + email);
+  if (phone) info.push('📱 ' + phone);
+  alert(info.join('\n'));
+}
+</script>
+{% endblock %}
+{% endblock %}
